@@ -295,3 +295,69 @@ Output:
 | IT         | Max      | 90000  |
 
 Explanation: Max and Jim both have the highest salary in the IT department and Henry has the highest salary in the Sales department.
+
+
+```sql
+WITH salary_ranking AS (SELECT d.name AS Department,
+                               e.name AS Employee, 
+                               e.salary AS Salary,
+                               DENSE_RANK () OVER(PARTITION BY d.name ORDER BY e.salary DESC) AS salary_rank
+                        FROM Employee e
+                        JOIN Department d 
+                            ON e.departmentID = d.id)
+SELECT Department, Employee, Salary
+FROM salary_ranking
+WHERE salary_rank = 1;
+
+```
+## Problem 6
+
+Table: Employee
+
+| Column Name | Type    |
+|-------------|---------|
+| id          | int     |
+| name        | varchar |
+| department  | varchar |
+| managerId   | int     |
+
+- In SQL, id is the primary key column for this table.
+- Each row of this table indicates the name of an employee, their department, and the id of their manager.
+- If managerId is null, then the employee does not have a manager.
+- No employee will be the manager of themself.
+
+**Find the managers with at least five direct reports.**
+
+Return the result table in any order.
+
+The result format is in the following example.
+ 
+Example 1:
+Input: 
+Employee table:
+
+| id  | name  | department | managerId |
+|-----|-------|------------|-----------|
+| 101 | John  | A          | None      |
+| 102 | Dan   | A          | 101       |
+| 103 | James | A          | 101       |
+| 104 | Amy   | A          | 101       |
+| 105 | Anne  | A          | 101       |
+| 106 | Ron   | B          | 101       |
+
+Output: 
+
+| name |
+|------|
+| John |
+
+```sql
+SELECT name 
+FROM Employee 
+WHERE id IN (
+    SELECT managerId
+    FROM Employee
+    GROUP BY managerId
+    HAVING COUNT(*) >= 5
+    );
+```

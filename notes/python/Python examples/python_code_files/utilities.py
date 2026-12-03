@@ -86,7 +86,7 @@ def anagram_grouping(list):
 
 def first_non_repeating_char(list):
     # Write a program to find the first non-repeating character
-    word = list[0]
+    word = list
     dict = {}
     for char in word:
         if char in dict:

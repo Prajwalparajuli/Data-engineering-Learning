@@ -238,7 +238,6 @@ FROM Projectcounts
 WHERE rank = 1;
 ```
 ## Problem 5
-
 Table: Employee
 
 | Column Name  | Type    |
@@ -247,7 +246,6 @@ Table: Employee
 | name         | varchar |
 | salary       | int     |
 | departmentId | int     |
-
 - In SQL, id is the primary key column for this table.
 - departmentId is a foreign key (join key in Pandas) of the ID from the Department table.
 - Each row of this table indicates the ID, name, and salary of an employee. 
@@ -259,7 +257,6 @@ Table: Department
 |-------------|---------|
 | id          | int     |
 | name        | varchar |
-
 In SQL, id is the primary key column for this table. It is guaranteed that department name is not NULL.
 Each row of this table indicates the ID of a department and its name.
 
@@ -360,4 +357,121 @@ WHERE id IN (
     GROUP BY managerId
     HAVING COUNT(*) >= 5
     );
+```
+
+## Problem 7
+Table: Insurance
+
+| Column Name | Type  |
+| ----------- | ----- |
+| pid         | int   |
+| tiv_2015    | float |
+| tiv_2016    | float |
+| lat         | float |
+| lon         | float |
+- pid is the primary key column for this table.
+- Each row of this table contains information about one policy where:
+- pid is the policyholder's policy ID.
+- tiv_2015 is the total investment value in 2015 and tiv_2016 is the total investment value in 2016.
+- lat is the latitude of the policy holder's city. It's guaranteed that lat is not NULL.
+- lon is the longitude of the policy holder's city. It's guaranteed that lon is not NULL.
+
+Write an SQL query to report the sum of all total investment values in 2016 tiv_2016, for all policyholders who:
+- have the same tiv_2015 value as one or more other policyholders, and
+- are not located in the same city like any other policyholder (i.e., the (lat, lon) attribute pairs must be unique).
+
+The query result format is in the following example.
+**Example 1:**
+**Input:** 
+Insurance table:
+
+| pid | tiv_2015 | tiv_2016 | lat | lon |
+| --- | -------- | -------- | --- | --- |
+| 1   | 10       | 5        | 10  | 10  |
+| 2   | 20       | 20       | 20  | 20  |
+| 3   | 10       | 30       | 20  | 20  |
+| 4   | 10       | 40       | 40  | 40  |
+
+**Output:** 
+
+| tiv_2016 |
+|---|
+| 45.00    |
+
+**Explanation:** 
+The first record in the table, like the last record, meets both of the two criteria.
+The tiv_2015 value 10 is the same as the third and fourth records, and its location is unique.
+The second record does not meet any of the two criteria. Its tiv_2015 is not like any other policyholders and its location is the same as the third record, which makes the third record fail, too.
+So, the result is the sum of tiv_2016 of the first and last record, which is 45.
+
+```sql
+WITH policy_counts AS(
+	SELECT tiv_2016,
+			COUNT(*) OVER(PARTITION BY tiv_2015) AS tiv_2015_count,
+			COUNT(*) OVER(PARTITION BY lat, lon) AS city_count
+	FROM Insurance)
+SELECT SUM(tiv_2016) as tiv_2016
+FROM policy_counts
+WHERE tiv_2015_count > 1 AND city_count = 1;
+
+```
+
+## Problem 8
+
+Table: Orders
+
+| Column Name     | Type     |
+| --------------- | -------- |
+| order_number    | int      |
+| customer_number | int      |
+- order_number is the primary key (column with unique values) for this table.
+- This table contains information about the order ID and the customer ID.
+
+Write a solution to find the customer_number for the customer who has placed **the largest number of orders**.
+
+The test cases are generated so that **exactly one customer** will have placed more orders than any other customer.
+
+The result format is in the following example.
+**Example 1:**
+**Input:** 
+Orders table:
+
+| order_number | customer_number |
+| ------------ | --------------- |
+| 1            | 1               |
+| 2            | 2               |
+| 3            | 3               |
+| 4            | 3               |
+
+**Output:** 
+
+| customer_number |
+|---|
+| 3               |
+
+**Explanation:** 
+
+The customer with number 3 has two orders, which is greater than either customer 1 or 2 because each of them only has one order. 
+
+So the result is customer_number 3.
+
+```sql
+SELECT customer_number
+FROM Orders
+GROUP BY customer_number
+ORDER BY COUNT(*) DESC
+LIMIT 1;
+```
+
+If there might be tie between customers on who has placed the most orders
+
+```sql
+WITH order_counts AS(
+	SELECT customer_number,
+			DENSE_RANK() OVER(ORDER BY COUNT(order_number) DESC) AS rank
+	FROM Orders
+	GROUP BY customer_number)
+SELECT customer_number
+FROM order_counts
+WHERE rank = 1;
 ```

@@ -26,6 +26,12 @@ for char in input:
 print(reversed)
 ```
 
+```python
+input = 'hello'
+reversed = input[::-1]
+print(reversed)
+```
+
 **Check if a String is a Palindrome**
 Question: Determine whether a given string is a palindrome (the same forward and backward).  
 Example:  
@@ -41,7 +47,6 @@ if reversed == input:
 	print(True)
 else:
 	print(False)
-
 ```
 
  **Find the Missing Number in a List**
@@ -53,8 +58,8 @@ Output: 3
 ```python
 input = [1,2,4,5]
 
-n = 5
-for i in range(1,n):
+for i in range(1, len(input) + 2):
 	if i not in input:
-	
+		print(i)
+		break
 ```

@@ -220,3 +220,27 @@ for num in range(2, 101):
         primes.append(num)
 
 print(primes)
+
+
+spaces = 10
+stars = 2
+
+print("●", end="")
+
+for _ in range(spaces):
+    print(" ", end="")
+
+for _ in range(stars):
+    print("*", end="")
+
+print()
+
+n = 8
+first = 0
+second = 1
+
+for i in range(n):
+    print(first, end = " ")
+    next_num = first + second
+    first = second
+    second = next_num
